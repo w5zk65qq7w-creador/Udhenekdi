@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi niña - Desafío de Amor</title>
+    <style>
+        /* Estilos base optimizados */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: #fff0f3;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #game-card {
+            background: white;
+            width: 100%;
+            max-width: 380px;
+            padding: 30px 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(255, 75, 110, 0.2);
+            text-align: center;
+            border: 2px solid #ffb3c1;
+        }
+
+        h1 { color: #c9184a; font-size: 1.4rem; margin-bottom: 20px; }
+
+        #level-indicator {
+            background: #ffb3c1;
+            color: #800f2f;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        #instruction {
+            color: #590d22;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        /* Animación del corazón */
+        #heart-btn {
+            font-size: 80px;
+            cursor: pointer;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Inputs y Botones */
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ffb3c1;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+            text-align: center;
+        }
+
+        button.action-btn {
+            background-color: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            width: 100%;
+            box-shadow: 0 4px 0 #c9184a;
+            cursor: pointer;
+        }
+
+        button.action-btn:active {
+            box-shadow: none;
+            transform: translateY(4px);
+        }
+
+        #final-screen {
+            display: none;
+            max-width: 400px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .final-text {
+            color: #590d22;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            text-align: justify;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid #ff4d6d;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="game-card">
+        <h1 id="main-title">Un camino para mi niña ❤️</h1>
+        <div id="level-indicator">Nivel 1 / 10</div>
+        <p id="instruction">Cargando desafío...</p>
+        
+        <div id="interactive-area">
+            </div>
+    </div>
+
+    <div id="final-screen">
+        <div class="final-text">
+            Mi amor, eres la persona que más amo en todo el mundo... [Tu mensaje completo aquí]
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let clickCounter = 0;
+
+        // Niveles actualizados con lógica de "Pensar y Escribir"
+        const levels = [
+            { type: 'click', goal: 5, text: "Para empezar, despierta el corazón con 5 toques" },
+            { 
+                type: 'input', 
+                text: "Escribe un sinónimo de 'hermosa' que empiece con B:", 
+                check: (val) => val.includes('bella') || val.includes('bellisima')
+            },
+            { type: 'click', goal: 10, text: "¡Dale 10 toques rápidos de alegría!" },
+            { 
+                type: 'input', 
+                text: "Completa la rima: 'En el cielo las estrellas, en la tierra las mujeres...' (Una palabra)", 
+                check: (val) => val.includes('bellas')
+            },
+            { 
+                type: 'input', 
+                text: "¿Cuál es el antónimo de 'Odio'?", 
+                check: (val) => val.includes('amor')
+            },
+            { type: 'click', goal: 3, text: "Tres toques suaves... uno por cada palabra de: 'Te amo mucho'" },
+            { 
+                type: 'input', 
+                text: "Si nuestro amor fuera un color, ¿cuál escribirías tú?", 
+                check: (val) => val.length > 3 // Acepta cualquier color que ella elija
+            },
+            { 
+                type: 'input', 
+                text: "Escribe una acción que hagas cuando me extrañas:", 
+                check: (val) => val.length > 5 // La obliga a escribir una frase corta
+            },
+            { type: 'click', goal: 15, text: "¡Casi llegamos! 15 toques de energía máxima" },
+            { 
+                type: 'input', 
+                text: "Escribe la palabra mágica para ver tu regalo (Pista: es lo que somos tú y yo):", 
+                check: (val) => val.includes('juntas') || val.includes('nosotras') || val.includes('pareja')
+            }
+        ];
+
+        const area = document.getElementById('interactive-area');
+        const instruction = document.getElementById('instruction');
+        const indicator = document.getElementById('level-indicator');
+
+        function initLevel() {
+            if (currentLevel > levels.length) {
+                showFinal();
+                return;
+            }
+
+            const level = levels[currentLevel - 1];
+            indicator.innerText = `Nivel ${currentLevel} / ${levels.length}`;
+            instruction.innerText = level.text;
+            clickCounter = 0;
+
+            if (level.type === 'click') {
+                area.innerHTML = `<div id="heart-btn">❤️</div>`;
+                const btn = document.getElementById('heart-btn');
+                btn.onclick = () => {
+                    clickCounter++;
+                    if (clickCounter >= level.goal) nextLevel();
+                };
+            } else {
+                area.innerHTML = `
+                    <input type="text" id="userInput" placeholder="Escribe tu respuesta..." autocomplete="off">
+                    <button class="action-btn" onclick="validateInput()">Confirmar respuesta</button>
+                `;
+            }
+        }
+
+        function validateInput() {
+            const val = document.getElementById('userInput').value.toLowerCase().trim();
+            const level = levels[currentLevel - 1];
+            
+            if (level.check(val)) {
+                nextLevel();
+            } else {
+                alert("¡Piénsalo un poquito más, mi niña! Tú puedes.");
+            }
+        }
+
+        function nextLevel() {
+            currentLevel++;
+            initLevel();
+        }
+
+        function showFinal() {
+            document.getElementById('game-card').style.display = 'none';
+            document.getElementById('final-screen').style.display = 'block';
+        }
+
+        // Iniciar el juego
+        initLevel();
+    </script>
+</body>
+</html>
